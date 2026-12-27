@@ -1,0 +1,67 @@
+name: Import
+
+# The sources arrive as source.zip, because they are uploaded in a browser. This unpacks them.
+on:
+  push:
+    branches: [main]
+    paths: [source.zip]
+
+permissions:
+  contents: write
+
+concurrency: import
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          fetch-depth: 0
+
+      - name: Unpack the sources.
+        run: |
+          set -euo pipefail
+          mv source.zip "$RUNNER_TEMP/source.zip"
+          git ls-files -z | { grep -zv '^\.github/workflows/' || true; } | xargs -0 -r git rm -rq
+          unzip -qo "$RUNNER_TEMP/source.zip" -x '.github/workflows/*' || [ $? -eq 11 ]
+          if [ -f gradlew ]; then chmod +x gradlew; fi
+          git config user.name "$GITHUB_ACTOR"
+          git config user.email "$GITHUB_ACTOR_ID+$GITHUB_ACTOR@users.noreply.github.com"
+          git add -A
+          printf 'Volna 0.3.0\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n' > "$RUNNER_TEMP/message"
+          git commit -qF "$RUNNER_TEMP/message"
+          git push
+
+      # A big APK is attached to its release in parts together with its checksum.
+      - name: Put the APK together.
+        run: |
+          set -euo pipefail
+          tag=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
+          [ -n "$tag" ] || exit 0
+          assets=$(gh release view "$tag" --json assets --jq '.assets[].name')
+          if grep -q '\.apk\.part' <<< "$assets"; then
+            mkdir "$RUNNER_TEMP/parts" && cd "$RUNNER_TEMP/parts"
+            gh release download "$tag" -p '*.apk.part*' -p '*.apk.sha256'
+            apk=$(ls *.sha256); apk=${apk%.sha256}
+            cat "$apk".part?? > "$apk"
+            echo "$(tr -d ' \r\n' < "$apk.sha256")  $apk" | sha256sum -c -
+            gh release upload "$tag" "$apk" --clobber
+            for part in "$apk".part?? "$apk.sha256"; do gh release delete-asset "$tag" "$part" -y; done
+          fi
+
+      # The first releases were made before the sources were here: their tags move to them.
+      - name: Point the release at the sources.
+        run: |
+          set -euo pipefail
+          tag=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
+          [ -n "$tag" ] || exit 0
+          if gh release view "$tag" --json assets --jq '.assets[].name' | grep -qx source.zip; then
+            git tag -f "$tag"
+            git push -f origin "refs/tags/$tag"
+            gh release delete-asset "$tag" source.zip -y
+          fi
