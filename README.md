@@ -1,2 +1,41 @@
-# volna
-TikTok in a clean Material 3 shell with the trackers cut off. Unofficial
+# Volna
+
+<p align="center">
+<img src="1-feed.png" width="31%" alt="">
+<img src="3-search.png" width="31%" alt="">
+<img src="2-profile.png" width="31%" alt="">
+</p>
+
+Сайт TikTok в чистой оболочке Material 3. Лента, поиск и профиль настоящие, счётчики слежки отрезаны.
+
+## Что умеет
+
+- Обычная лента, комментарии, поиск, вход в свой аккаунт
+- Запросы статистики не уходят, у приложения нет доступа ни к контактам, ни к геолокации
+- Своя тёмная тема и отклик на нажатия
+
+Вход и возрастные окна TikTok не обходятся. Скачивания видео нет.
+
+Приложение не связано с TikTok и ByteDance.
+
+## Установка
+
+Скачай APK из [Releases](https://github.com/Vladislav290/volna/releases/latest). Нужен Android 12 или новее.
+
+Новые версии приложение находит само и предлагает обновиться. Проверить вручную: долгое нажатие на значок, «Обновления». Перед установкой сверяются хэш файла и подпись.
+
+## Сборка
+
+Нужны JDK 21 и Android SDK 37.
+
+```sh
+./gradlew :app:assembleRelease
+```
+
+## Кто делал
+
+[Vladislav](https://github.com/Vladislav290): идея, решения по дизайну, проверка на телефонах. Код и тексты написаны вместе с Claude.
+
+## Лицензия
+
+Apache-2.0
