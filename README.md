@@ -1,9 +1,9 @@
 # Volna
 
 <p align="center">
-<img src="1-feed.png" width="31%" alt="">
-<img src="3-search.png" width="31%" alt="">
-<img src="2-profile.png" width="31%" alt="">
+<img src="docs/1-feed.png" width="31%" alt="">
+<img src="docs/3-search.png" width="31%" alt="">
+<img src="docs/2-profile.png" width="31%" alt="">
 </p>
 
 Сайт TikTok в чистой оболочке Material 3. Лента, поиск и профиль настоящие, счётчики слежки отрезаны.

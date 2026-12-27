@@ -1,0 +1,13 @@
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+build.log
+*.apk
+.idea/
+*.iml
+b.ps1
+shots/
+
+own.properties
